@@ -1,0 +1,183 @@
+# game-klik-target<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Tangkap Kotak</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #87ceeb, #e0f7ff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .info {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #startBtn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #28a745;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    #startBtn:hover {
+      background: #218838;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: 500px;
+      background: white;
+      border: 3px solid #333;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    #target {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #ff4757;
+      border-radius: 12px;
+      display: none;
+      touch-action: manipulation;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Game Tangkap Kotak</h1>
+
+  <div class="info">
+    <div>Skor: <span id="score">0</span></div>
+    <div>Waktu: <span id="time">30</span></div>
+  </div>
+
+  <button id="startBtn">Mulai Game</button>
+
+  <div id="gameArea">
+    <div id="target"></div>
+  </div>
+
+  <div id="message">Tekan tombol "Mulai Game" untuk bermain</div>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const gameArea = document.getElementById("gameArea");
+    const target = document.getElementById("target");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const messageEl = document.getElementById("message");
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameRunning = false;
+    let timerInterval;
+    let moveInterval;
+
+    function moveTarget() {
+      const areaWidth = gameArea.clientWidth;
+      const areaHeight = gameArea.clientHeight;
+      const targetSize = target.clientWidth;
+
+      const maxX = areaWidth - targetSize;
+      const maxY = areaHeight - targetSize;
+
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+
+      target.style.left = randomX + "px";
+      target.style.top = randomY + "px";
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      gameRunning = true;
+
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      messageEl.textContent = "Cepat tap kotaknya!";
+      target.style.display = "block";
+      moveTarget();
+
+      startBtn.disabled = true;
+      startBtn.textContent = "Game Berjalan";
+
+      clearInterval(timerInterval);
+      clearInterval(moveInterval);
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      moveInterval = setInterval(() => {
+        moveTarget();
+      }, 800);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(timerInterval);
+      clearInterval(moveInterval);
+      target.style.display = "none";
+      startBtn.disabled = false;
+      startBtn.textContent = "Main Lagi";
+      messageEl.textContent = "Waktu habis! Skor akhir kamu: " + score;
+    }
+
+    function hitTarget() {
+      if (!gameRunning) return;
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    }
+
+    target.addEventListener("click", hitTarget);
+    target.addEventListener("touchstart", function(e) {
+      e.preventDefault();
+      hitTarget();
+    });
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
